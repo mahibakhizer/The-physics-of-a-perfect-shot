@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <title>THE PHYSICS OF A PERFECT SHOT</title>
+    </head>
+    <body>
+        <h1>THE PHYSICS OF A PERFECT SHOT</h1>
+
+        <img src="basketball.png.png"
+             alt="Basketball Shot" 
+             width="100" 
+             height="100" 
+             style="position: absolute; top: 20px; right: 250px;">
+        <h2>CAN YOU MASTER THE SCIENCE OF BASKETBALL?</h2>
+
+        <div class="controls">
+            <h2>Shot Controls</h2>
+
+        <label for="angle">
+            launch Angle:  <span id="angle-value">25</span>°
+        </label>
+        <input type="range" id="angle" min="0" max="45" value="25">
+
+        <label for="velocity">
+            Initial Velocity: <span id="velocity-value">15</span> m/s
+        </label>
+        <input type="range" id="velocity" min="5" max="50" value="15">
+        </div>
+
+         <script>
+            // Get the sliders
+            const angleslider = document.getElementById('angle');
+            const velocityslider = document.getElementById('velocity');
+
+            // Get the value displays
+            const anglevalue = document.getElementById('angle-value');
+            const velocityvalue = document.getElementById('velocity-value');
+
+            // Update the angle value display
+            angleslider.addEventListener('input', () => {
+                anglevalue.textContent = angleslider.value;
+            });
+
+            // Update the velocity value display
+            velocityslider.addEventListener('input', () => {
+                velocityvalue.textContent = velocityslider.value;
+            });
+        </script>
+
+        <button id="LaunchButton">Take The Shot</button>
+
+        <div class="court">
+            <canvas id="basketball-court" width="1300" height="800"></canvas>
+
+            <img src="hoop.png.png"
+             alt="hoop image" 
+             width="200" 
+             height="200" 
+             style="position: absolute; top: 200px; right: 200px;"
+             class="hoop">
+        </div>
+
+        <script>
+           const canvas = document.getElementById('basketball-court');
+           const ctx = canvas.getContext('2d');
+           
+           const angleSlider = document.getElementById('angle');
+           const velocitySlider = document.getElementById('velocity');
+           
+           const angleValue = document.getElementById('angle-value');
+           const velocityValue = document.getElementById('velocity-value');
+
+           const launchButton = document.getElementById('LaunchButton');
+
+           const gravity = 9.81;
+           const scale = 15;
+
+           let animationId;
+
+           // Draw the basketball
+           function drawBall(x, y) {
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fillStyle = 'orange';
+            ctx.fill();
+            ctx.closePath();
+            
+           // Basketball lines
+            ctx.beginPath();
+            ctx.moveTo(x - 15, y);
+            ctx.lineTo(x + 15, y);
+            ctx.moveTo(x, y - 15);
+            ctx.lineTo(x, y + 15);
+            ctx.strokeStyle = 'white';
+            ctx.stroke();
+        }
+           // Reset basketball position
+            function resetBall() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawBall(70, 350);
+            }
+
+           // Update slider values
+            angleSlider.addEventListener('input', function() {
+            angleValue.textContent = angleSlider.value;
+        });
+
+          velocitySlider.addEventListener('input', function() {
+          velocityValue.textContent = velocitySlider.value;
+        });
+
+          // Launch the basketball
+             function launchBall() {
+              cancelAnimationFrame(animationId);
+
+              const angle = Number(angleSlider.value) * Math.PI / 180;
+              const velocity = Number(velocitySlider.value);
+
+                 let startTime = null;
+
+                 const startX = 60;
+                 const startY = 350;
+             
+                 const maxflightTime = (2 * velocity * Math.sin(angle)) / gravity;
+
+                 function animate(timestamp) {
+                    if (startTime === null) startTime = timestamp;
+                    const elapsed = (timestamp - startTime) / 1000;
+
+                    // calculate horizontal position
+                    const x = startX + velocity * Math.cos(angle) * elapsed*4;
+
+                    // calculate vertical position
+                    const height = velocity * Math.sin(angle) * elapsed - 0.5 * gravity * elapsed * elapsed;
+                    const y = startY - height * scale;
+
+                    // Clear previous frame
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Draw basketball
+                    drawBall(x, y);
+
+                    //continue animation 
+                    if (elapsed < maxflightTime && y < canvas.height) {
+                        animationId = requestAnimationFrame(animate);
+
+                        // stop animation if the ball goes out of bounds
+                        if (y > canvas.height || y < 0 || x < 0 || x > canvas.width) {
+                            resetBall();
+                            cancelAnimationFrame(animationId);
+                        }
+
+                        // make the ball go through the hoop image 
+                        const hoopX = canvas.width - 200;
+                        const hoopY = 200;
+                        if (x > hoopX && x < hoopX + 200 && y > hoopY && y < hoopY + 200) {
+                            resetBall();
+                            cancelAnimationFrame(animationId);
+                        }
+
+                        //draw ball between hoop1 and hoop2 when it reaches the hoop
+                       if (x > hoopX && x < hoopX + 200 && y > hoopY && y < hoopY + 200){
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            drawBall(x, y);
+                        }
+                    }
+                }
+
+                animationId = requestAnimationFrame(animate);
+            }
+
+            // Display the basketball when the page loads
+               resetBall();
+
+            // Connect the launch button
+               launchButton.addEventListener('click', launchBall);
+
+            
+
+        </script>
+
+    </body>
+
+        <style>
+            body {
+                background-color: #1a0542;
+                text-align: center;
+                color: rgb(250, 133, 0);
+                font-family: Arial, sans-serif;
+            }
+            h2 {
+                text-align: center;
+                color: rgb(249, 248, 247);
+                font-family: Arial, sans-serif;
+                font-size: 15px;
+            }
+
+            .controls {bottom: 20px;
+               background-color: #243247;
+               padding: 20px;
+                border-radius: 12px;
+                width: 50%;
+                margin:30px auto;
+                margin-top: 20px;
+
+            }
+
+            button {
+                background-color: #f98500;
+                text-align: center;
+                color: rgb(5, 5, 5);
+                font-family: Arial, sans-serif;
+                font-size: 15px;
+            }
+           
+            #gamecanvas {
+                width: 100%;
+                height: 100%;
+                display: block;
+            }
+
+            .court {
+                width: 85%;
+                height: 400px;
+                margin: 40px auto;
+                position: relative;
+                background-color:rgb(110, 107, 103);
+                border: 5px solid white;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+
+            .hoop {
+                position: absolute;
+                top: 100px ;
+                right: 30px;
+                width: 150px;
+                height: 150px;
+                display : basketball hoop;
+            }
+            .hoop2 {
+                position: absolute;
+                top: 100px ;
+                right: 30px;
+                width: 150px;
+                height: 150px;
+                display : basketball hoop;
+            }
+
+
+            
+        </style>
+            
+               
